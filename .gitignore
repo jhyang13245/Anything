@@ -14,3 +14,6 @@
 *.keystore
 *.jks
 export_credentials.cfg
+
+# 배포용 빌드는 builds/에만 올린다
+!builds/*.apk
