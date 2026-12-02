@@ -1,43 +1,47 @@
 extends Control
-## 화면 위쪽의 하루 작업 표시. "n일째 · 오늘 남은 작업 x/12"
+## 화면 위쪽의 하루 표시: 해 아이콘, n일째, 남은 작업을 점 12개로 보여준다.
 
-var _label: Label
+const Art = preload("res://scripts/art/art.gd")
 
 
 func _init() -> void:
 	anchor_left = 0.0
 	anchor_right = 1.0
-	anchor_top = 0.0
-	anchor_bottom = 0.0
-	offset_top = 24
-	offset_bottom = 84
-	offset_left = 24
-	offset_right = -24
+	offset_left = 28
+	offset_right = -28
+	offset_top = 26
+	offset_bottom = 104
 	mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	var panel := PanelContainer.new()
-	panel.set_anchors_preset(Control.PRESET_FULL_RECT)
-	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(1, 1, 1, 0.65)
-	style.set_corner_radius_all(30)
-	style.set_content_margin_all(10)
-	panel.add_theme_stylebox_override("panel", style)
-	add_child(panel)
-
-	_label = Label.new()
-	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	_label.add_theme_font_size_override("font_size", 26)
-	_label.add_theme_color_override("font_color", Color(0.3, 0.22, 0.15))
-	panel.add_child(_label)
 
 
 func _ready() -> void:
-	GameState.actions_changed.connect(_refresh.unbind(1))
-	GameState.day_ended.connect(_refresh.unbind(1))
-	_refresh()
+	GameState.actions_changed.connect(func(_left): queue_redraw())
+	GameState.day_ended.connect(func(_day): queue_redraw())
 
 
-func _refresh() -> void:
-	_label.text = "%d일째 · 오늘 남은 작업 %d/%d" % [GameState.day(), GameState.actions_left(), GameState.ACTIONS_PER_DAY]
+func _draw() -> void:
+	var r := Rect2(Vector2.ZERO, size)
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color(Art.PAPER, 0.92)
+	sb.set_corner_radius_all(40)
+	sb.shadow_color = Color(0.15, 0.08, 0.03, 0.25)
+	sb.shadow_size = 10
+	sb.shadow_offset = Vector2(0, 4)
+	sb.border_color = Color(0.55, 0.42, 0.28, 0.3)
+	sb.set_border_width_all(2)
+	draw_style_box(sb, r)
+	var left := GameState.actions_left()
+	var total := GameState.ACTIONS_PER_DAY
+	var sun_col := Art.PERSIMMON if left > 0 else Color("6a6f8a")
+	Art.sun_icon(self, Vector2(48, r.size.y / 2.0), 13, sun_col)
+	draw_string(Art.FONT_UI_BOLD, Vector2(84, r.size.y / 2.0 + 11), "%d일째" % GameState.day(), HORIZONTAL_ALIGNMENT_LEFT, -1, 30, Art.INK)
+	# 작업 점
+	var start_x := 220.0
+	var gap := (r.size.x - start_x - 40) / total
+	for i in total:
+		var c := Vector2(start_x + gap * (i + 0.5), r.size.y / 2.0)
+		if i < left:
+			draw_circle(c, 11, Art.PERSIMMON)
+			draw_circle(c + Vector2(-3, -3), 3.5, Color(1, 1, 1, 0.5))
+		else:
+			draw_arc(c, 10, 0, TAU, 20, Color(Art.INK_SOFT, 0.45), 2.5, true)

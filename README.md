@@ -5,7 +5,8 @@ PC(Windows)와 안드로이드에서 같은 프로젝트로 돌아가도록 세�
 
 - 시나리오 원본: Claude Docs 「할머니의 장독대 — 전체 시나리오」 3판
 - 엔진: Godot 4.3 이상 (Compatibility 렌더러, 저사양 안드로이드 고려)
-- 그림: 아직 전부 도형으로 그린 임시 그림입니다
+- 그림: 외부 이미지 없이 코드로 그린 수채화풍 일러스트(`scripts/art/art.gd`)와 종이 질감 셰이더(`shaders/paper_overlay.gdshader`)
+- 소리: 외부 음원 없이 코드로 합성한 빗소리와 효과음(`scripts/audio/sfx.gd`)
 
 ## 시험판에 들어 있는 것
 
@@ -79,10 +80,14 @@ scripts/game_state.gd  저장, 하루 작업제, 플래그, 편지 (Autoload: Ga
 scripts/scenes/        장면별 스크립트 (타이틀, P-1, P-2~4, P-5, 1장, 시험판 끝)
 scripts/ui/            대화창, 편지 화면, 하루 작업 표시, 저녁 화면
 data/story_ko.gd       대사와 편지 원문
-fonts/                 나눔고딕 (SIL Open Font License, fonts/OFL.txt)
+fonts/                 나눔고딕·나눔명조·나눔손글씨 펜/붓 (SIL Open Font License, fonts/OFL.txt)
+scripts/art/art.gd     색, 글꼴, 그림 함수(옹기, 하늘, 산, 기와, 감나무, 할머니)
+scripts/audio/sfx.gd   합성 효과음과 빗소리 (Autoload: Sfx)
+shaders/               종이 질감과 비네트
+tests/smoke_test.gd    모든 장면을 자동으로 끝까지 진행하는 테스트
 docs/prototype.md      시험판 범위와 다음 단계
 ```
 
 ## 라이선스 메모
 
-- 나눔고딕: SIL Open Font License 1.1 (`fonts/OFL.txt`). 게임에 넣어 배포할 수 있습니다.
+- 나눔고딕, 나눔명조, 나눔손글씨 펜, 나눔손글씨 붓: SIL Open Font License 1.1 (`fonts/OFL.txt`). 게임에 넣어 배포할 수 있습니다.

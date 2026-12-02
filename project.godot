@@ -14,6 +14,7 @@ config/icon="res://icon.svg"
 [autoload]
 
 GameState="*res://scripts/game_state.gd"
+Sfx="*res://scripts/audio/sfx.gd"
 
 [display]
 
@@ -28,6 +29,9 @@ window/handheld/orientation=1
 [gui]
 
 theme/custom_font="res://fonts/NanumGothic-Regular.ttf"
+theme/default_font_antialiasing=1
+theme/default_font_hinting=1
+theme/default_font_subpixel_positioning=1
 
 [input_devices]
 

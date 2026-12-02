@@ -1,71 +1,112 @@
 extends Control
-## 편지나 발견한 물건을 종이 위에 보여주는 화면. 누르면 closed 신호.
+## 편지나 발견한 물건을 한지 위 손글씨로 보여주는 화면. 누르면 closed 신호.
 
 signal closed
 
+const Art = preload("res://scripts/art/art.gd")
 
-func setup(title: String, body: String) -> void:
+var _paper: Control
+var _title := ""
+var _body := ""
+var _handwritten := true
+
+
+func setup(title: String, body: String, handwritten := true) -> void:
+	_title = title
+	_body = body
+	_handwritten = handwritten
 	set_anchors_preset(Control.PRESET_FULL_RECT)
 	mouse_filter = Control.MOUSE_FILTER_STOP
 
 	var dim := ColorRect.new()
-	dim.color = Color(0, 0, 0, 0.55)
+	dim.color = Color(0.1, 0.06, 0.03, 0.62)
 	dim.set_anchors_preset(Control.PRESET_FULL_RECT)
 	dim.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	add_child(dim)
 
-	var paper := PanelContainer.new()
-	paper.anchor_left = 0.0
-	paper.anchor_right = 1.0
-	paper.anchor_top = 0.5
-	paper.anchor_bottom = 0.5
-	paper.offset_left = 56
-	paper.offset_right = -56
-	paper.offset_top = -420
-	paper.offset_bottom = 420
-	paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.98, 0.95, 0.86)
-	style.border_color = Color(0.75, 0.66, 0.5)
-	style.set_border_width_all(3)
-	style.set_corner_radius_all(6)
-	style.set_content_margin_all(44)
-	paper.add_theme_stylebox_override("panel", style)
-	add_child(paper)
+	var caption := Label.new()
+	caption.text = title
+	caption.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	caption.anchor_left = 0.0
+	caption.anchor_right = 1.0
+	caption.offset_top = 120
+	caption.offset_bottom = 170
+	caption.add_theme_font_override("font", Art.FONT_SERIF_BOLD)
+	caption.add_theme_font_size_override("font_size", 28)
+	caption.add_theme_color_override("font_color", Color("f4ecdc"))
+	caption.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(caption)
 
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 24)
-	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	paper.add_child(box)
-
-	var title_label := Label.new()
-	title_label.text = title
-	title_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title_label.add_theme_font_size_override("font_size", 30)
-	title_label.add_theme_color_override("font_color", Color(0.45, 0.3, 0.18))
-	box.add_child(title_label)
+	_paper = Control.new()
+	_paper.position = Vector2(70, 210)
+	_paper.size = Vector2(580, 820)
+	_paper.pivot_offset = _paper.size / 2.0
+	_paper.rotation = deg_to_rad(-1.6)
+	_paper.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_paper.draw.connect(_draw_paper)
+	add_child(_paper)
 
 	var body_label := Label.new()
 	body_label.text = body
 	body_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	body_label.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	body_label.add_theme_font_size_override("font_size", 31)
-	body_label.add_theme_color_override("font_color", Color(0.2, 0.15, 0.1))
-	body_label.add_theme_constant_override("line_spacing", 10)
-	box.add_child(body_label)
+	body_label.position = Vector2(56, 70)
+	body_label.size = Vector2(470, 680)
+	if handwritten:
+		body_label.add_theme_font_override("font", Art.FONT_PEN)
+		body_label.add_theme_font_size_override("font_size", 46)
+		body_label.add_theme_constant_override("line_spacing", 6)
+	else:
+		body_label.add_theme_font_override("font", Art.FONT_SERIF)
+		body_label.add_theme_font_size_override("font_size", 32)
+		body_label.add_theme_constant_override("line_spacing", 12)
+	body_label.add_theme_color_override("font_color", Color("2e2219"))
+	body_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_paper.add_child(body_label)
 
 	var hint := Label.new()
 	hint.text = "눌러서 접기"
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.add_theme_font_size_override("font_size", 22)
-	hint.add_theme_color_override("font_color", Color(0.55, 0.45, 0.35))
-	box.add_child(hint)
-
-	modulate.a = 0.0
+	hint.anchor_left = 0.0
+	hint.anchor_right = 1.0
+	hint.anchor_top = 1.0
+	hint.anchor_bottom = 1.0
+	hint.offset_top = -150
+	hint.offset_bottom = -110
+	hint.add_theme_font_size_override("font_size", 24)
+	hint.add_theme_color_override("font_color", Color(0.96, 0.92, 0.86, 0.7))
+	hint.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	add_child(hint)
 
 
 func _ready() -> void:
-	create_tween().tween_property(self, "modulate:a", 1.0, 0.35)
+	modulate.a = 0.0
+	_paper.scale = Vector2(0.92, 0.92)
+	var tw := create_tween().set_parallel(true)
+	tw.tween_property(self, "modulate:a", 1.0, 0.35)
+	tw.tween_property(_paper, "scale", Vector2.ONE, 0.45).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	if has_node("/root/Sfx"):
+		get_node("/root/Sfx").play("page")
+
+
+func _draw_paper() -> void:
+	var r := Rect2(Vector2.ZERO, _paper.size)
+	# 그림자
+	_paper.draw_rect(Rect2(r.position + Vector2(10, 14), r.size), Color(0, 0, 0, 0.3))
+	Art.gradient_rect(_paper, r, Color("fbf5e6"), Color("efe3c8"))
+	# 접힌 자국
+	_paper.draw_line(Vector2(0, r.size.y / 3.0), Vector2(r.size.x, r.size.y / 3.0), Color(0.6, 0.5, 0.35, 0.18), 2.0)
+	_paper.draw_line(Vector2(0, r.size.y * 2.0 / 3.0), Vector2(r.size.x, r.size.y * 2.0 / 3.0), Color(0.6, 0.5, 0.35, 0.18), 2.0)
+	_paper.draw_rect(Rect2(0, r.size.y / 3.0, r.size.x, 6), Color(1, 1, 1, 0.25))
+	# 편지지 줄
+	if _handwritten:
+		var y := 128.0
+		while y < r.size.y - 40:
+			_paper.draw_line(Vector2(40, y), Vector2(r.size.x - 40, y), Color(0.55, 0.62, 0.75, 0.22), 1.5)
+			y += 60.0
+	# 가장자리 얼룩
+	for i in 5:
+		var c := Vector2(fmod(i * 173.0, r.size.x), fmod(i * 311.0, r.size.y))
+		_paper.draw_colored_polygon(Art.ellipse(c, 60 + i * 9, 40 + i * 5), Color(0.7, 0.55, 0.3, 0.05))
 
 
 func _gui_input(event: InputEvent) -> void:

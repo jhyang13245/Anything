@@ -26,6 +26,7 @@ func _ready() -> void:
 
 	_step("P-1 시작")
 	_main.goto("p1_rain")
+	await _wait_ready("p1_rain")
 	await _frames(30)
 	await _shot("02_p1_dialogue")
 	await _click_through_dialogue()
@@ -37,7 +38,7 @@ func _ready() -> void:
 			await _shot("03_p1_rain_play")
 		var lid: Dictionary = p1._lids[i]
 		var jar: Dictionary = p1._small_jars[i]
-		await _drag(lid["pos"], jar["pos"] + Vector2(0, -jar["r"] * 0.92))
+		await _drag(lid["pos"], jar["pos"] + Vector2(0, -jar["r"] * 2.05))
 	await _frames(3)
 	_check(p1._all_closed(p1._small_jars), "P-1 작은 뚜껑 4개 닫힘")
 	await _until_scene("p2_cards")
@@ -85,11 +86,11 @@ func _ready() -> void:
 
 	_step("하루 작업제")
 	_main.goto("ch1_labels")
-	await _frames(3)
+	await _wait_ready("ch1_labels")
 	await _click_through_dialogue()
 	ch1 = _main._current
 	GameState.data["actions_left"] = 0
-	await _click(ch1._jars[0]["pos"] + Vector2(0, 60))
+	await _click(ch1._jars[0]["pos"] + Vector2(0, -15))
 	await _frames(3)
 	await _frames(20)
 	await _shot("09_sunset")
@@ -101,6 +102,15 @@ func _ready() -> void:
 
 	printerr("=== 스모크 테스트 끝: 실패 %d건 ===" % _errors)
 	get_tree().quit(1 if _errors > 0 else 0)
+
+
+func _wait_ready(target: String) -> void:
+	for i in 2000:
+		if _scene_name() == target and not _main._busy:
+			await _frames(3)
+			return
+		await _frames(1)
+	_check(false, "장면 준비: " + target)
 
 
 func _shot(name: String) -> void:
@@ -203,7 +213,7 @@ func _click_through_dialogue() -> void:
 func _until_scene(target: String) -> void:
 	for i in 400:
 		if _scene_name() == target:
-			await _frames(3)
+			await _wait_ready(target)
 			return
 		await _click(Vector2(360, 1100))
 		await _frames(3)
