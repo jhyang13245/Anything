@@ -9,8 +9,7 @@ const SCENES := {
 	"title": preload("res://scripts/scenes/title.gd"),
 	"p1_rain": preload("res://scripts/scenes/p1_rain.gd"),
 	"p2_cards": preload("res://scripts/scenes/prologue_cards.gd"),
-	"p5_yard": preload("res://scripts/scenes/p5_yard.gd"),
-	"ch1_labels": preload("res://scripts/scenes/ch1_labels.gd"),
+	"merge_home": preload("res://scripts/scenes/merge_home.gd"),
 	"slice_end": preload("res://scripts/scenes/slice_end.gd"),
 }
 

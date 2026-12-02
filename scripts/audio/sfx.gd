@@ -24,7 +24,12 @@ func _ready() -> void:
 	_sounds["rub"] = _make(0.08, func(t): return _noise() * sin(PI * t / 0.08) * 0.18)
 	_sounds["chime"] = _make(0.9, func(t): return (sin(TAU * 880.0 * t) + 0.6 * sin(TAU * 1320.0 * t) + 0.3 * sin(TAU * 1760.0 * t)) * exp(-t * 4.5) * 0.22)
 	_sounds["soft"] = _make(0.5, func(t): return (sin(TAU * 392.0 * t) + 0.5 * sin(TAU * 587.0 * t)) * exp(-t * 6.0) * 0.25)
-	for i in 6:
+	_sounds["pop"] = _make(0.18, func(t): return sin(TAU * (330.0 + 900.0 * t) * t) * exp(-t * 22.0) * 0.55)
+	_sounds["coin"] = _make(0.35, func(t): return (sin(TAU * 1568.0 * t) * (1.0 if t < 0.07 else 0.0) + sin(TAU * 2093.0 * t) * (0.0 if t < 0.07 else 1.0)) * exp(-t * 9.0) * 0.25)
+	_sounds["level"] = _make(1.2, func(t): return (sin(TAU * 523.0 * t) * (1.0 if t < 0.15 else 0.0) + sin(TAU * 659.0 * t) * (1.0 if t >= 0.15 and t < 0.3 else 0.0) + sin(TAU * 784.0 * t) * (1.0 if t >= 0.3 else 0.0)) * exp(-maxf(0.0, t - 0.3) * 3.0) * 0.25)
+	_sounds["whoosh"] = _make(0.22, func(t): return _noise() * sin(PI * t / 0.22) * 0.25)
+	_sounds["bump"] = _make(0.15, func(t): return sin(TAU * 110.0 * t) * exp(-t * 25.0) * 0.6)
+	for i in 8:
 		var p := AudioStreamPlayer.new()
 		add_child(p)
 		_players.append(p)

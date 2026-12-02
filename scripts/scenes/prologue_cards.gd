@@ -54,7 +54,7 @@ func _ready() -> void:
 	set_rain(0.0)
 	create_tween().tween_property(self, "_warm", 1.0, 1.2)
 	await _show_card(Story.P2_LAST_CARD)
-	go("p5_yard")
+	go("merge_home")
 
 
 func _show_card(text: String) -> void:
