@@ -1,0 +1,88 @@
+# 할머니의 장독대 — 시험판
+
+Godot 4로 만드는 복원 + 이야기 게임 「할머니의 장독대」의 첫 시험판입니다.
+PC(Windows)와 안드로이드에서 같은 프로젝트로 돌아가도록 세로 화면(720×1280)으로 만들었습니다.
+
+- 시나리오 원본: Claude Docs 「할머니의 장독대 — 전체 시나리오」 3판
+- 엔진: Godot 4.3 이상 (Compatibility 렌더러, 저사양 안드로이드 고려)
+- 그림: 아직 전부 도형으로 그린 임시 그림입니다
+
+## 시험판에 들어 있는 것
+
+| 장면 | 플레이 | 조작 |
+|---|---|---|
+| 타이틀 | 처음부터 / 이어하기 | 탭 |
+| 프롤로그 P-1 「소나기」 | 2001년, 할머니 옆에서 작은 장독 뚜껑 닫기. 실패 없음 | 드래그 |
+| 프롤로그 P-2~4 | 권고사직, 부고, 장례, 유언 카드 + 편지 #1 | 탭 |
+| 프롤로그 P-5 「도착」 | 잡초를 문질러 베며 대문에서 툇마루까지 길 내기 | 문지르기 |
+| 1장 「풀 베고, 독 닦고」 | 장독 라벨 문질러 닦기. '미영이 몫'은 끝까지 안 읽힘. 편지 #2 | 문지르기, 탭 |
+| 하루 작업제 | 하루 12번 작업. 다 쓰면 툇마루에서 별을 세고 다음 날로 | 탭 |
+
+저장은 자동입니다(`user://save.json`). 대사는 `data/story_ko.gd` 한 파일에 모아 두었습니다.
+
+## F 드라이브에서 여는 방법
+
+**방법 1: ZIP으로 받기 (간단)**
+
+1. GitHub 저장소 페이지에서 브랜치를 `claude/beautiful-johnson-9ymn1b`로 바꿉니다.
+2. **Code → Download ZIP**을 눌러 받습니다.
+3. 압축을 `F:\Games\grandma-jars` 처럼 F 드라이브 아래에 풉니다.
+4. Godot을 실행 → **가져오기(Import)** → `F:\Games\grandma-jars\project.godot` 선택 → **가져오기 및 편집**.
+5. 처음 열 때 폰트와 아이콘을 가져오느라 몇 초 걸립니다. 끝나면 **F5**(실행)를 누르세요.
+
+**방법 2: git으로 받기 (이후 업데이트 받기 편함)**
+
+```bat
+F:
+mkdir F:\Games
+cd F:\Games
+git clone -b claude/beautiful-johnson-9ymn1b https://github.com/jhyang13245/Anything.git grandma-jars
+```
+
+이후 새 버전은 `F:\Games\grandma-jars` 안에서 `git pull`로 받습니다.
+
+> Godot이 내보내기 템플릿이나 안드로이드 SDK를 받을 때도 기본 위치가 C 드라이브입니다.
+> 아래 경로들을 F 드라이브로 지정하세요.
+
+## PC(Windows)용 실행 파일 만들기
+
+1. Godot 메뉴 **편집기 → 내보내기 템플릿 관리** → 사용 중인 버전 템플릿 다운로드.
+2. **프로젝트 → 내보내기** → **추가 → Windows Desktop**.
+3. 내보내기 경로를 `F:\Games\grandma-jars-build\grandma-jars.exe` 처럼 F 드라이브로 지정 → **프로젝트 내보내기**.
+
+## 안드로이드 APK 만들기
+
+1. 안드로이드 빌드 도구 준비 (한 번만)
+   - JDK 17 설치 (예: `F:\Dev\jdk-17`)
+   - Android SDK 커맨드라인 도구 설치 (예: `F:\Dev\android-sdk`)
+     `sdkmanager "platform-tools" "build-tools;34.0.0" "platforms;android-34"`
+2. Godot **편집기 → 편집기 설정 → 내보내기 → Android**
+   - Java SDK Path: `F:\Dev\jdk-17`
+   - Android SDK Path: `F:\Dev\android-sdk`
+3. 디버그 키스토어가 없으면 만듭니다.
+   ```bat
+   keytool -genkey -v -keystore F:\Dev\keys\debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+   ```
+   편집기 설정의 **Debug Keystore**에 이 파일을 지정합니다.
+4. **프로젝트 → 내보내기 → 추가 → Android** → 내보내기 경로를 `F:\Games\grandma-jars-build\grandma-jars.apk`로 지정 → **프로젝트 내보내기**.
+5. 휴대폰을 USB로 연결하고 USB 디버깅을 켜면, 편집기 오른쪽 위 안드로이드 아이콘으로 바로 실행해 볼 수도 있습니다.
+
+> 출시용 키스토어(`*.keystore`, `*.jks`)는 저장소에 올리지 마세요. `.gitignore`에 막아 두었습니다.
+
+## 폴더 구조
+
+```
+project.godot          프로젝트 설정 (세로 720×1280, Compatibility 렌더러)
+scenes/main.tscn       시작 장면 (장면 전환만 담당)
+scripts/main.gd        장면 전환
+scripts/game_state.gd  저장, 하루 작업제, 플래그, 편지 (Autoload: GameState)
+scripts/scenes/        장면별 스크립트 (타이틀, P-1, P-2~4, P-5, 1장, 시험판 끝)
+scripts/ui/            대화창, 편지 화면, 하루 작업 표시, 저녁 화면
+data/story_ko.gd       대사와 편지 원문
+fonts/                 나눔고딕 (SIL Open Font License, fonts/OFL.txt)
+docs/prototype.md      시험판 범위와 다음 단계
+```
+
+## 라이선스 메모
+
+- 나눔고딕: SIL Open Font License 1.1 (`fonts/OFL.txt`). 게임에 넣어 배포할 수 있습니다.

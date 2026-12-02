@@ -1,0 +1,16 @@
+# Godot 4
+.godot/
+/android/
+*.translation
+
+# 내보내기 결과물
+/export/
+*.apk
+*.aab
+*.exe
+*.pck
+
+# 서명 키는 절대 커밋하지 않음
+*.keystore
+*.jks
+export_credentials.cfg
