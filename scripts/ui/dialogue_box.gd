@@ -7,6 +7,8 @@ signal finished
 
 const Art = preload("res://scripts/art/art.gd")
 const UiTheme = preload("res://scripts/ui/ui_theme.gd")
+const Portraits = preload("res://scripts/art/portraits.gd")
+const PORTRAIT_WHO := ["할머니", "순자", "이장", "하람", "지우", "지우 (7살)", "방송"]
 const CHAR_SECONDS := 0.028
 
 var _lines: Array = []
@@ -22,6 +24,8 @@ var _narration: PanelContainer
 var _narration_label: Label
 var _active_label: Label
 var _arrow: Control
+var _portrait: Control
+var _who := ""
 
 
 func _init() -> void:
@@ -60,7 +64,7 @@ func _init() -> void:
 	_name_tag = PanelContainer.new()
 	_name_tag.anchor_top = 1.0
 	_name_tag.anchor_bottom = 1.0
-	_name_tag.offset_left = 56
+	_name_tag.offset_left = 172
 	_name_tag.offset_top = -362
 	_name_tag.offset_bottom = -302
 	_name_tag.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -71,6 +75,18 @@ func _init() -> void:
 	_name_label.add_theme_color_override("font_color", Color("fff8ec"))
 	_name_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	_name_tag.add_child(_name_label)
+
+	# 얼굴
+	_portrait = Control.new()
+	_portrait.anchor_top = 1.0
+	_portrait.anchor_bottom = 1.0
+	_portrait.offset_left = 40
+	_portrait.offset_right = 160
+	_portrait.offset_top = -420
+	_portrait.offset_bottom = -300
+	_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_portrait.draw.connect(_draw_portrait)
+	add_child(_portrait)
 
 	# 지문 띠 (화면 위쪽, 영화 자막처럼)
 	_narration = PanelContainer.new()
@@ -130,6 +146,10 @@ func _show_line() -> void:
 	var narration := who == ""
 	_panel.visible = not narration
 	_name_tag.visible = not narration
+	_who = who if PORTRAIT_WHO.has(who) else ""
+	_portrait.visible = not narration and _who != ""
+	_portrait.queue_redraw()
+	_name_tag.offset_left = 172 if _portrait.visible else 56
 	_narration.visible = narration
 	if narration:
 		_active_label = _narration_label
@@ -179,6 +199,11 @@ func _process(delta: float) -> void:
 	if visible and _arrow.visible:
 		_time += delta
 		_arrow.queue_redraw()
+
+
+func _draw_portrait() -> void:
+	if _who != "":
+		Portraits.draw(_portrait, _who, Vector2(60, 60), 58)
 
 
 func _draw_arrow() -> void:
