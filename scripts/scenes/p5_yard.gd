@@ -33,8 +33,8 @@ func _ready() -> void:
 	_hint.anchor_right = 1.0
 	_hint.offset_left = 40
 	_hint.offset_right = -40
-	_hint.offset_top = 1150
-	_hint.offset_bottom = 1240
+	_hint.offset_top = 1185
+	_hint.offset_bottom = 1270
 	_hint.visible = false
 	add_child(_hint)
 
@@ -130,5 +130,5 @@ func _draw() -> void:
 		draw_line(c + Vector2(10, 14), tip + Vector2(8, 4), color, 4.0)
 	# 기울어진 대문
 	draw_rect(Rect2(250, 1130, 220, 24), Color(0.35, 0.25, 0.18))
-	draw_line(Vector2(260, 1130), Vector2(270, 1250), Color(0.35, 0.25, 0.18), 10.0)
-	draw_line(Vector2(460, 1130), Vector2(440, 1250), Color(0.35, 0.25, 0.18), 10.0)
+	draw_line(Vector2(260, 1130), Vector2(266, 1175), Color(0.35, 0.25, 0.18), 10.0)
+	draw_line(Vector2(460, 1130), Vector2(448, 1175), Color(0.35, 0.25, 0.18), 10.0)

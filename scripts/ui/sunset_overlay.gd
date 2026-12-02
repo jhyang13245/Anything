@@ -22,8 +22,8 @@ func _init() -> void:
 	_label.anchor_right = 1.0
 	_label.anchor_top = 1.0
 	_label.anchor_bottom = 1.0
-	_label.offset_top = -380
-	_label.offset_bottom = -120
+	_label.offset_top = -470
+	_label.offset_bottom = -150
 	_label.offset_left = 48
 	_label.offset_right = -48
 	_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -48,7 +48,7 @@ func _draw() -> void:
 		var lit := i < _counted
 		draw_circle(_stars[i], 6.0 if lit else 3.0, Color(1, 0.95, 0.7) if lit else Color(0.8, 0.8, 0.95, 0.7))
 	# 툇마루
-	draw_rect(Rect2(0, 860, 720, 60), Color(0.35, 0.25, 0.18))
+	draw_rect(Rect2(0, 1160, 720, 120), Color(0.35, 0.25, 0.18))
 
 
 func _gui_input(event: InputEvent) -> void:
